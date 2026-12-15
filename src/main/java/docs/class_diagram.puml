@@ -1,0 +1,267 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype ortho
+
+title Smart Microgrid & Autonomous Energy Trading Simulator - UML Class Diagram
+
+package "com.smartgrid.exception" {
+    class GridException <<Exception>> {
+        + GridException(message: String)
+    }
+    class GridOverloadException {
+        + GridOverloadException(message: String)
+    }
+    class InsufficientBalanceException {
+        + InsufficientBalanceException(message: String)
+    }
+    class InvalidTelemetryException <<RuntimeException>> {
+        + InvalidTelemetryException(message: String)
+    }
+    GridException <|-- GridOverloadException
+    GridException <|-- InsufficientBalanceException
+}
+
+package "com.smartgrid.pattern" {
+    enum GridStatus {
+        NORMAL
+        WARNING
+        CRITICAL_STRESS
+    }
+
+    interface GridObserver {
+        + onGridStressUpdate(currentFrequencyHz: double, status: GridStatus): void
+    }
+
+    interface GridSubject {
+        + registerObserver(observer: GridObserver): void
+        + removeObserver(observer: GridObserver): void
+        + notifyObservers(): void
+    }
+
+    class SubstationMonitor {
+        - currentFrequencyHz: double
+        - status: GridStatus
+        - observers: List<GridObserver>
+        + evaluateGridHealth(totalSupplyKw: double, totalDemandKw: double): void
+        + getCurrentFrequencyHz(): double
+        + getStatus(): GridStatus
+    }
+
+    interface PricingStrategy {
+        + getName(): String
+        + calculateMarketPrice(totalSupplyKw: double, totalDemandKw: double): double
+    }
+
+    class FlatTariffStrategy
+    class PeakSurgePricingStrategy
+    class GreenSubsidyStrategy
+
+    GridSubject <|.. SubstationMonitor
+    SubstationMonitor o--> "*" GridObserver : notifies
+    SubstationMonitor --> GridStatus
+    PricingStrategy <|.. FlatTariffStrategy
+    PricingStrategy <|.. PeakSurgePricingStrategy
+    PricingStrategy <|.. GreenSubsidyStrategy
+}
+
+package "com.smartgrid.model" {
+    interface EnergyTradable {
+        + createOrder(currentMarketPrice: double): EnergyOrder
+        + settleTransaction(kwh: double, totalCost: double, isBuyer: boolean): void
+    }
+
+    interface Sheddable {
+        + isEssential(): boolean
+        + shedLoad(): double
+        + restoreLoad(): void
+    }
+
+    enum OrderType {
+        BUY
+        SELL
+    }
+
+    abstract class GridNode {
+        - nodeId: String
+        - ownerName: String
+        - walletBalance: double
+        - online: boolean
+        # nodeType: String
+        + {abstract} calculateNetEnergyKw(): double
+        + {abstract} reactToGridStress(frequencyHz: double): void
+        + debitWallet(amount: double): void
+        + creditWallet(amount: double): void
+    }
+
+    class SolarProducerNode {
+        - panelAreaSqM: double
+        - solarIrradiance: double
+        - minSellPricePerKwh: double
+        - baseHomeLoadKw: double
+        + setSolarIrradiance(irradiance: double): void
+        + calculateNetEnergyKw(): double
+        + createOrder(price: double): EnergyOrder
+    }
+
+    class BatteryStorageNode {
+        - capacityKwh: double
+        - currentChargeKwh: double
+        - maxDischargeRateKw: double
+        + calculateNetEnergyKw(): double
+        + createOrder(price: double): EnergyOrder
+    }
+
+    class ResidentialConsumerNode {
+        - appliances: List<Appliance>
+        - loadMultiplier: double
+        + addAppliance(appliance: Appliance): void
+        + getAppliances(): List<Appliance>
+        + calculateNetEnergyKw(): double
+        + onGridStressUpdate(freq: double, status: GridStatus): void
+    }
+
+    class Appliance {
+        - name: String
+        - powerRatingKw: double
+        - active: boolean
+        - essential: boolean
+        + isEssential(): boolean
+        + shedLoad(): double
+        + restoreLoad(): void
+    }
+
+    class EnergyOrder {
+        - orderId: String
+        - nodeId: String
+        - type: OrderType
+        - quantityKwh: double
+        - pricePerKwh: double
+        - timestamp: LocalDateTime
+        + compareTo(other: EnergyOrder): int
+    }
+
+    class TradeRecord {
+        - buyerId: String
+        - sellerId: String
+        - kwhTraded: double
+        - clearingPrice: double
+        - totalCost: double
+        - timestamp: String
+    }
+
+    class NeighborhoodSubstation {
+        - substationId: String
+        - maxCapacityKw: double
+        - connectedNodes: List<GridNode>
+        + registerNode(node: GridNode): void
+        + getTotalSupplyKw(): double
+        + getTotalDemandKw(): double
+    }
+
+    GridNode <|-- SolarProducerNode
+    GridNode <|-- BatteryStorageNode
+    GridNode <|-- ResidentialConsumerNode
+
+    EnergyTradable <|.. SolarProducerNode
+    EnergyTradable <|.. BatteryStorageNode
+    EnergyTradable <|.. ResidentialConsumerNode
+    GridObserver <|.. ResidentialConsumerNode
+    Sheddable <|.. Appliance
+
+    ResidentialConsumerNode *-- "1..*" Appliance : Composition
+    NeighborhoodSubstation o-- "0..*" GridNode : Aggregation
+    EnergyOrder --> OrderType
+}
+
+package "com.smartgrid.persistence" {
+    interface "Repository<T, ID>" as Repository {
+        + save(entity: T): void
+        + saveAll(entities: List<T>): void
+        + findById(id: ID): Optional<T>
+        + findAll(): List<T>
+        + deleteById(id: ID): void
+    }
+
+    class "JsonFileRepository<T, ID>" as JsonFileRepository {
+        - filePath: Path
+        - gson: Gson
+        - listType: Type
+        - idExtractor: Function<T, ID>
+    }
+
+    Repository <|.. JsonFileRepository
+}
+
+package "com.smartgrid.util" {
+    class SimulationClock {
+        - currentHour: int
+        - dayCount: int
+        + advanceHour(): void
+        + getCurrentSolarIrradiance(): double
+        + getFormattedTime(): String
+    }
+
+    class DataSeeder {
+        + {static} createDefaultNeighborhood(): List<GridNode>
+    }
+
+    class IdGenerator {
+        + {static} nextNodeId(): String
+        + {static} nextOrderId(): String
+    }
+}
+
+package "com.smartgrid.service" {
+    class "TelemetryBuffer<T extends GridNode>" as TelemetryBuffer {
+        - historyMap: Map<String, Deque<Double>>
+        - maxWindowSize: int
+        + recordReading(node: T, netKw: double): void
+        + getRollingAverage(nodeId: String): double
+    }
+
+    class EnergyMarketEngine {
+        - buyOrders: PriorityQueue<EnergyOrder>
+        - sellOrders: PriorityQueue<EnergyOrder>
+        - pricingStrategy: PricingStrategy
+        + setPricingStrategy(strategy: PricingStrategy): void
+        + submitOrder(order: EnergyOrder): void
+        + matchOrders(nodeLookup: Map<String, GridNode>): List<TradeRecord>
+    }
+
+    class SimulationController {
+        - substation: NeighborhoodSubstation
+        - marketEngine: EnergyMarketEngine
+        - monitor: SubstationMonitor
+        - clock: SimulationClock
+        - telemetryBuffer: TelemetryBuffer<GridNode>
+        - nodeRepository: Repository<GridNode, String>
+        - tradeRepository: Repository<TradeRecord, String>
+        + stepOneHour(): List<TradeRecord>
+        + triggerHeatwaveEvent(): void
+    }
+
+    EnergyMarketEngine o--> PricingStrategy
+    EnergyMarketEngine ..> EnergyOrder
+    EnergyMarketEngine ..> TradeRecord
+    SimulationController *-- NeighborhoodSubstation
+    SimulationController *-- EnergyMarketEngine
+    SimulationController *-- SubstationMonitor
+    SimulationController *-- SimulationClock
+    SimulationController *-- TelemetryBuffer
+    SimulationController --> Repository
+}
+
+package "com.smartgrid.ui" {
+    class Main {
+        + {static} main(args: String[]): void
+    }
+    class MicrogridGuiDashboard {
+        - controller: SimulationController
+        + refreshDashboard(): void
+    }
+    Main ..> MicrogridGuiDashboard : launches
+    MicrogridGuiDashboard --> SimulationController
+}
+@enduml

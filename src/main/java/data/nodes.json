@@ -1,0 +1,105 @@
+[
+  {
+    "panelAreaSqM": 45.0,
+    "solarIrradiance": 0.25,
+    "minSellPricePerKwh": 0.1,
+    "baseHomeLoadKw": 1.5,
+    "nodeId": "NODE-101",
+    "ownerName": "Alice (Solar Villa)",
+    "walletBalance": 89.77099999999999,
+    "online": true,
+    "nodeType": "SOLAR"
+  },
+  {
+    "panelAreaSqM": 35.0,
+    "solarIrradiance": 0.25,
+    "minSellPricePerKwh": 0.11,
+    "baseHomeLoadKw": 1.5,
+    "nodeId": "NODE-102",
+    "ownerName": "Bob (Eco Roof)",
+    "walletBalance": 58.47850000000002,
+    "online": true,
+    "nodeType": "SOLAR"
+  },
+  {
+    "capacityKwh": 100.0,
+    "currentChargeKwh": 64.30000000000001,
+    "maxDischargeRateKw": 15.0,
+    "nodeId": "NODE-103",
+    "ownerName": "Community Tesla Megapack",
+    "walletBalance": 121.712,
+    "online": true,
+    "nodeType": "BATTERY"
+  },
+  {
+    "appliances": [
+      {
+        "name": "Refrigerator",
+        "powerRatingKw": 0.4,
+        "active": true,
+        "essential": true
+      },
+      {
+        "name": "Central AC",
+        "powerRatingKw": 3.2,
+        "active": true,
+        "essential": false
+      },
+      {
+        "name": "EV Fast Charger",
+        "powerRatingKw": 7.0,
+        "active": true,
+        "essential": false
+      }
+    ],
+    "loadMultiplier": 1.0,
+    "nodeId": "NODE-104",
+    "ownerName": "Charlie Family",
+    "walletBalance": 0.03599999999999163,
+    "online": true,
+    "nodeType": "RESIDENTIAL"
+  },
+  {
+    "appliances": [
+      {
+        "name": "Medical CPAP \u0026 Fridge",
+        "powerRatingKw": 0.6,
+        "active": true,
+        "essential": true
+      },
+      {
+        "name": "Pool Heater",
+        "powerRatingKw": 4.5,
+        "active": true,
+        "essential": false
+      }
+    ],
+    "loadMultiplier": 1.0,
+    "nodeId": "NODE-105",
+    "ownerName": "Diana Apartment",
+    "walletBalance": 0.00250000000000844,
+    "online": true,
+    "nodeType": "RESIDENTIAL"
+  },
+  {
+    "panelAreaSqM": 45.0,
+    "solarIrradiance": 0.25,
+    "minSellPricePerKwh": 0.1,
+    "baseHomeLoadKw": 1.5,
+    "nodeId": "NODE-101",
+    "ownerName": "Green Tech Villa",
+    "walletBalance": 59.55,
+    "online": true,
+    "nodeType": "SOLAR"
+  },
+  {
+    "capacityKwh": 45.0,
+    "currentChargeKwh": 28.5,
+    "maxDischargeRateKw": 12.0,
+    "nodeId": "NODE-102",
+    "ownerName": "Green Tech Villa",
+    "walletBalance": 60.45,
+    "online": true,
+    "nodeType": "BATTERY"
+  }
+]

@@ -1,0 +1,586 @@
+[
+  {
+    "buyerId": "NODE-105",
+    "sellerId": "NODE-103",
+    "kwhTraded": 5.1,
+    "clearingPrice": 0.16,
+    "totalCost": 0.82,
+    "timestamp": "2026-12-14T19:41:35.168416500"
+  },
+  {
+    "buyerId": "NODE-104",
+    "sellerId": "NODE-102",
+    "kwhTraded": 2.91,
+    "clearingPrice": 0.15,
+    "totalCost": 0.44,
+    "timestamp": "2026-12-14T19:41:36.652631400"
+  },
+  {
+    "buyerId": "NODE-104",
+    "sellerId": "NODE-102",
+    "kwhTraded": 3.75,
+    "clearingPrice": 0.15,
+    "totalCost": 0.56,
+    "timestamp": "2026-12-14T19:41:38.154065600"
+  },
+  {
+    "buyerId": "NODE-105",
+    "sellerId": "NODE-102",
+    "kwhTraded": 0.48,
+    "clearingPrice": 0.15,
+    "totalCost": 0.07,
+    "timestamp": "2026-12-14T19:41:39.656033500"
+  },
+  {
+    "buyerId": "NODE-105",
+    "sellerId": "NODE-102",
+    "kwhTraded": 2.4,
+    "clearingPrice": 0.15,
+    "totalCost": 0.36,
+    "timestamp": "2026-12-14T19:41:41.157571500"
+  },
+  {
+    "buyerId": "NODE-105",
+    "sellerId": "NODE-102",
+    "kwhTraded": 0.48,
+    "clearingPrice": 0.15,
+    "totalCost": 0.07,
+    "timestamp": "2026-12-14T19:41:42.659621400"
+  },
+  {
+    "buyerId": "NODE-104",
+    "sellerId": "NODE-102",
+    "kwhTraded": 3.75,
+    "clearingPrice": 0.15,
+    "totalCost": 0.56,
+    "timestamp": "2026-12-14T19:41:44.160980500"
+  },
+  {
+    "buyerId": "NODE-104",
+    "sellerId": "NODE-102",
+    "kwhTraded": 2.91,
+    "clearingPrice": 0.15,
+    "totalCost": 0.44,
+    "timestamp": "2026-12-14T19:41:45.660693400"
+  },
+  {
+    "buyerId": "NODE-104",
+    "sellerId": "NODE-102",
+    "kwhTraded": 2.0,
+    "clearingPrice": 0.15,
+    "totalCost": 0.3,
+    "timestamp": "2026-12-14T19:41:47.161803500"
+  },
+  {
+    "buyerId": "NODE-104",
+    "sellerId": "NODE-102",
+    "kwhTraded": 1.16,
+    "clearingPrice": 0.15,
+    "totalCost": 0.17,
+    "timestamp": "2026-12-14T19:41:48.662539800"
+  },
+  {
+    "buyerId": "NODE-104",
+    "sellerId": "NODE-102",
+    "kwhTraded": 0.25,
+    "clearingPrice": 0.15,
+    "totalCost": 0.04,
+    "timestamp": "2026-12-14T19:41:50.163846400"
+  },
+  {
+    "buyerId": "NODE-104",
+    "sellerId": "NODE-102",
+    "kwhTraded": 0.25,
+    "clearingPrice": 0.15,
+    "totalCost": 0.04,
+    "timestamp": "2026-12-14T19:42:08.173097800"
+  },
+  {
+    "buyerId": "NODE-104",
+    "sellerId": "NODE-102",
+    "kwhTraded": 1.16,
+    "clearingPrice": 0.15,
+    "totalCost": 0.17,
+    "timestamp": "2026-12-14T19:42:09.674341700"
+  },
+  {
+    "buyerId": "NODE-104",
+    "sellerId": "NODE-102",
+    "kwhTraded": 2.0,
+    "clearingPrice": 0.15,
+    "totalCost": 0.3,
+    "timestamp": "2026-12-14T19:42:11.175525400"
+  },
+  {
+    "buyerId": "NODE-104",
+    "sellerId": "NODE-102",
+    "kwhTraded": 2.91,
+    "clearingPrice": 0.15,
+    "totalCost": 0.44,
+    "timestamp": "2026-12-14T19:42:12.675852"
+  },
+  {
+    "buyerId": "NODE-104",
+    "sellerId": "NODE-102",
+    "kwhTraded": 3.75,
+    "clearingPrice": 0.15,
+    "totalCost": 0.56,
+    "timestamp": "2026-12-14T19:42:14.177863200"
+  },
+  {
+    "buyerId": "NODE-105",
+    "sellerId": "NODE-102",
+    "kwhTraded": 0.48,
+    "clearingPrice": 0.15,
+    "totalCost": 0.07,
+    "timestamp": "2026-12-14T19:42:15.678522400"
+  },
+  {
+    "buyerId": "NODE-105",
+    "sellerId": "NODE-102",
+    "kwhTraded": 2.4,
+    "clearingPrice": 0.15,
+    "totalCost": 0.36,
+    "timestamp": "2026-12-14T19:42:17.181318800"
+  },
+  {
+    "buyerId": "NODE-105",
+    "sellerId": "NODE-102",
+    "kwhTraded": 0.48,
+    "clearingPrice": 0.15,
+    "totalCost": 0.07,
+    "timestamp": "2026-12-14T19:42:18.681508"
+  },
+  {
+    "buyerId": "NODE-104",
+    "sellerId": "NODE-102",
+    "kwhTraded": 3.75,
+    "clearingPrice": 0.15,
+    "totalCost": 0.56,
+    "timestamp": "2026-12-14T19:42:20.182335300"
+  },
+  {
+    "buyerId": "NODE-104",
+    "sellerId": "NODE-102",
+    "kwhTraded": 2.91,
+    "clearingPrice": 0.15,
+    "totalCost": 0.44,
+    "timestamp": "2026-12-14T19:42:21.683002600"
+  },
+  {
+    "buyerId": "NODE-104",
+    "sellerId": "NODE-102",
+    "kwhTraded": 2.0,
+    "clearingPrice": 0.15,
+    "totalCost": 0.3,
+    "timestamp": "2026-12-14T19:42:23.184390300"
+  },
+  {
+    "buyerId": "NODE-104",
+    "sellerId": "NODE-102",
+    "kwhTraded": 1.16,
+    "clearingPrice": 0.15,
+    "totalCost": 0.17,
+    "timestamp": "2026-12-14T19:42:24.684728800"
+  },
+  {
+    "buyerId": "NODE-104",
+    "sellerId": "NODE-102",
+    "kwhTraded": 0.25,
+    "clearingPrice": 0.15,
+    "totalCost": 0.04,
+    "timestamp": "2026-12-14T19:42:26.185282300"
+  },
+  {
+    "buyerId": "NODE-104",
+    "sellerId": "NODE-102",
+    "kwhTraded": 0.25,
+    "clearingPrice": 0.15,
+    "totalCost": 0.04,
+    "timestamp": "2026-12-14T19:42:44.195000300"
+  },
+  {
+    "buyerId": "NODE-104",
+    "sellerId": "NODE-102",
+    "kwhTraded": 1.16,
+    "clearingPrice": 0.15,
+    "totalCost": 0.17,
+    "timestamp": "2026-12-14T19:42:45.696068100"
+  },
+  {
+    "buyerId": "NODE-104",
+    "sellerId": "NODE-102",
+    "kwhTraded": 2.0,
+    "clearingPrice": 0.15,
+    "totalCost": 0.3,
+    "timestamp": "2026-12-14T19:42:47.196579100"
+  },
+  {
+    "buyerId": "NODE-104",
+    "sellerId": "NODE-102",
+    "kwhTraded": 2.91,
+    "clearingPrice": 0.15,
+    "totalCost": 0.44,
+    "timestamp": "2026-12-14T19:42:48.697276700"
+  },
+  {
+    "buyerId": "NODE-104",
+    "sellerId": "NODE-102",
+    "kwhTraded": 3.75,
+    "clearingPrice": 0.15,
+    "totalCost": 0.56,
+    "timestamp": "2026-12-14T19:42:50.197610700"
+  },
+  {
+    "buyerId": "NODE-105",
+    "sellerId": "NODE-102",
+    "kwhTraded": 0.48,
+    "clearingPrice": 0.15,
+    "totalCost": 0.07,
+    "timestamp": "2026-12-14T19:42:51.699900600"
+  },
+  {
+    "buyerId": "NODE-105",
+    "sellerId": "NODE-102",
+    "kwhTraded": 2.4,
+    "clearingPrice": 0.15,
+    "totalCost": 0.36,
+    "timestamp": "2026-12-14T19:42:53.201397800"
+  },
+  {
+    "buyerId": "NODE-105",
+    "sellerId": "NODE-102",
+    "kwhTraded": 0.48,
+    "clearingPrice": 0.15,
+    "totalCost": 0.07,
+    "timestamp": "2026-12-14T19:42:54.701318400"
+  },
+  {
+    "buyerId": "NODE-104",
+    "sellerId": "NODE-102",
+    "kwhTraded": 3.75,
+    "clearingPrice": 0.15,
+    "totalCost": 0.56,
+    "timestamp": "2026-12-14T19:42:56.202870100"
+  },
+  {
+    "buyerId": "NODE-105",
+    "sellerId": "NODE-102",
+    "kwhTraded": 0.93,
+    "clearingPrice": 0.15,
+    "totalCost": 0.14,
+    "timestamp": "2026-12-14T19:42:57.705904400"
+  },
+  {
+    "buyerId": "NODE-105",
+    "sellerId": "NODE-102",
+    "kwhTraded": 2.0,
+    "clearingPrice": 0.15,
+    "totalCost": 0.3,
+    "timestamp": "2026-12-14T19:42:59.206314900"
+  },
+  {
+    "buyerId": "NODE-105",
+    "sellerId": "NODE-102",
+    "kwhTraded": 1.16,
+    "clearingPrice": 0.15,
+    "totalCost": 0.17,
+    "timestamp": "2026-12-14T19:43:00.707488300"
+  },
+  {
+    "buyerId": "NODE-104",
+    "sellerId": "NODE-102",
+    "kwhTraded": 0.25,
+    "clearingPrice": 0.15,
+    "totalCost": 0.04,
+    "timestamp": "2026-12-14T19:43:02.207764100"
+  },
+  {
+    "buyerId": "NODE-105",
+    "sellerId": "NODE-102",
+    "kwhTraded": 0.25,
+    "clearingPrice": 0.15,
+    "totalCost": 0.04,
+    "timestamp": "2026-12-14T19:43:20.218479600"
+  },
+  {
+    "buyerId": "NODE-105",
+    "sellerId": "NODE-102",
+    "kwhTraded": 1.16,
+    "clearingPrice": 0.15,
+    "totalCost": 0.17,
+    "timestamp": "2026-12-14T19:43:21.719794500"
+  },
+  {
+    "buyerId": "NODE-105",
+    "sellerId": "NODE-102",
+    "kwhTraded": 2.0,
+    "clearingPrice": 0.15,
+    "totalCost": 0.3,
+    "timestamp": "2026-12-14T19:43:23.219972600"
+  },
+  {
+    "buyerId": "NODE-105",
+    "sellerId": "NODE-102",
+    "kwhTraded": 0.93,
+    "clearingPrice": 0.15,
+    "totalCost": 0.14,
+    "timestamp": "2026-12-14T19:43:24.721907600"
+  },
+  {
+    "buyerId": "NODE-105",
+    "sellerId": "NODE-101",
+    "kwhTraded": 5.1,
+    "clearingPrice": 0.15,
+    "totalCost": 0.76,
+    "timestamp": "2026-12-14T19:43:26.223935900"
+  },
+  {
+    "buyerId": "NODE-105",
+    "sellerId": "NODE-101",
+    "kwhTraded": 5.1,
+    "clearingPrice": 0.15,
+    "totalCost": 0.76,
+    "timestamp": "2026-12-14T19:43:27.723976500"
+  },
+  {
+    "buyerId": "NODE-105",
+    "sellerId": "NODE-101",
+    "kwhTraded": 5.1,
+    "clearingPrice": 0.15,
+    "totalCost": 0.76,
+    "timestamp": "2026-12-14T19:43:29.225719400"
+  },
+  {
+    "buyerId": "NODE-105",
+    "sellerId": "NODE-101",
+    "kwhTraded": 5.1,
+    "clearingPrice": 0.15,
+    "totalCost": 0.76,
+    "timestamp": "2026-12-14T19:43:30.726347700"
+  },
+  {
+    "buyerId": "NODE-105",
+    "sellerId": "NODE-101",
+    "kwhTraded": 5.1,
+    "clearingPrice": 0.15,
+    "totalCost": 0.76,
+    "timestamp": "2026-12-14T19:43:32.227002400"
+  },
+  {
+    "buyerId": "NODE-105",
+    "sellerId": "NODE-102",
+    "kwhTraded": 0.93,
+    "clearingPrice": 0.15,
+    "totalCost": 0.14,
+    "timestamp": "2026-12-14T19:43:33.728796300"
+  },
+  {
+    "buyerId": "NODE-105",
+    "sellerId": "NODE-102",
+    "kwhTraded": 2.0,
+    "clearingPrice": 0.15,
+    "totalCost": 0.3,
+    "timestamp": "2026-12-14T19:43:35.230472700"
+  },
+  {
+    "buyerId": "NODE-105",
+    "sellerId": "NODE-102",
+    "kwhTraded": 1.16,
+    "clearingPrice": 0.15,
+    "totalCost": 0.17,
+    "timestamp": "2026-12-14T19:43:36.731069100"
+  },
+  {
+    "buyerId": "NODE-105",
+    "sellerId": "NODE-102",
+    "kwhTraded": 0.25,
+    "clearingPrice": 0.15,
+    "totalCost": 0.04,
+    "timestamp": "2026-12-14T19:43:38.233053600"
+  },
+  {
+    "buyerId": "NODE-105",
+    "sellerId": "NODE-101",
+    "kwhTraded": 0.75,
+    "clearingPrice": 0.15,
+    "totalCost": 0.11,
+    "timestamp": "2026-12-14T19:43:56.242098100"
+  },
+  {
+    "buyerId": "NODE-105",
+    "sellerId": "NODE-102",
+    "kwhTraded": 0.25,
+    "clearingPrice": 0.15,
+    "totalCost": 0.04,
+    "timestamp": "2026-12-14T19:43:56.242607100"
+  },
+  {
+    "buyerId": "NODE-105",
+    "sellerId": "NODE-102",
+    "kwhTraded": 1.16,
+    "clearingPrice": 0.15,
+    "totalCost": 0.17,
+    "timestamp": "2026-12-14T19:43:57.742252700"
+  },
+  {
+    "buyerId": "NODE-105",
+    "sellerId": "NODE-102",
+    "kwhTraded": 2.0,
+    "clearingPrice": 0.15,
+    "totalCost": 0.3,
+    "timestamp": "2026-12-14T19:43:59.244295"
+  },
+  {
+    "buyerId": "NODE-105",
+    "sellerId": "NODE-102",
+    "kwhTraded": 0.93,
+    "clearingPrice": 0.15,
+    "totalCost": 0.14,
+    "timestamp": "2026-12-14T19:44:00.746286800"
+  },
+  {
+    "buyerId": "NODE-105",
+    "sellerId": "NODE-101",
+    "kwhTraded": 5.1,
+    "clearingPrice": 0.15,
+    "totalCost": 0.76,
+    "timestamp": "2026-12-14T19:44:02.247416700"
+  },
+  {
+    "buyerId": "NODE-105",
+    "sellerId": "NODE-101",
+    "kwhTraded": 5.1,
+    "clearingPrice": 0.15,
+    "totalCost": 0.76,
+    "timestamp": "2026-12-14T19:44:59.604602100"
+  },
+  {
+    "buyerId": "NODE-105",
+    "sellerId": "NODE-101",
+    "kwhTraded": 5.1,
+    "clearingPrice": 0.15,
+    "totalCost": 0.76,
+    "timestamp": "2026-12-14T19:45:01.104990900"
+  },
+  {
+    "buyerId": "NODE-105",
+    "sellerId": "NODE-101",
+    "kwhTraded": 5.1,
+    "clearingPrice": 0.15,
+    "totalCost": 0.76,
+    "timestamp": "2026-12-14T19:45:02.606413800"
+  },
+  {
+    "buyerId": "NODE-105",
+    "sellerId": "NODE-101",
+    "kwhTraded": 5.1,
+    "clearingPrice": 0.15,
+    "totalCost": 0.76,
+    "timestamp": "2026-12-14T19:45:04.107632600"
+  },
+  {
+    "buyerId": "NODE-105",
+    "sellerId": "NODE-102",
+    "kwhTraded": 0.93,
+    "clearingPrice": 0.15,
+    "totalCost": 0.14,
+    "timestamp": "2026-12-14T19:45:05.608360600"
+  },
+  {
+    "buyerId": "NODE-105",
+    "sellerId": "NODE-102",
+    "kwhTraded": 2.0,
+    "clearingPrice": 0.15,
+    "totalCost": 0.3,
+    "timestamp": "2026-12-14T19:45:07.109816700"
+  },
+  {
+    "buyerId": "NODE-105",
+    "sellerId": "NODE-102",
+    "kwhTraded": 1.16,
+    "clearingPrice": 0.15,
+    "totalCost": 0.17,
+    "timestamp": "2026-12-14T19:45:08.609530100"
+  },
+  {
+    "buyerId": "NODE-105",
+    "sellerId": "NODE-102",
+    "kwhTraded": 0.25,
+    "clearingPrice": 0.15,
+    "totalCost": 0.04,
+    "timestamp": "2026-12-14T19:45:10.110378800"
+  },
+  {
+    "buyerId": "NODE-105",
+    "sellerId": "NODE-102",
+    "kwhTraded": 0.25,
+    "clearingPrice": 0.15,
+    "totalCost": 0.04,
+    "timestamp": "2026-12-14T19:45:28.120723700"
+  },
+  {
+    "buyerId": "NODE-105",
+    "sellerId": "NODE-102",
+    "kwhTraded": 1.16,
+    "clearingPrice": 0.15,
+    "totalCost": 0.17,
+    "timestamp": "2026-12-14T19:45:29.621343900"
+  },
+  {
+    "buyerId": "NODE-105",
+    "sellerId": "NODE-102",
+    "kwhTraded": 2.0,
+    "clearingPrice": 0.15,
+    "totalCost": 0.3,
+    "timestamp": "2026-12-14T19:45:31.121466900"
+  },
+  {
+    "buyerId": "NODE-105",
+    "sellerId": "NODE-102",
+    "kwhTraded": 0.93,
+    "clearingPrice": 0.15,
+    "totalCost": 0.14,
+    "timestamp": "2026-12-14T19:45:32.622363400"
+  },
+  {
+    "buyerId": "NODE-105",
+    "sellerId": "NODE-101",
+    "kwhTraded": 5.1,
+    "clearingPrice": 0.15,
+    "totalCost": 0.76,
+    "timestamp": "2026-12-14T19:45:34.124264400"
+  },
+  {
+    "buyerId": "NODE-105",
+    "sellerId": "NODE-101",
+    "kwhTraded": 5.1,
+    "clearingPrice": 0.15,
+    "totalCost": 0.76,
+    "timestamp": "2026-12-14T19:45:35.625193200"
+  },
+  {
+    "buyerId": "NODE-105",
+    "sellerId": "NODE-101",
+    "kwhTraded": 5.1,
+    "clearingPrice": 0.15,
+    "totalCost": 0.76,
+    "timestamp": "2026-12-14T19:45:37.126203200"
+  },
+  {
+    "buyerId": "NODE-105",
+    "sellerId": "NODE-101",
+    "kwhTraded": 0.75,
+    "clearingPrice": 0.15,
+    "totalCost": 0.11,
+    "timestamp": "2026-12-14T19:45:46.130508600"
+  },
+  {
+    "buyerId": "NODE-101",
+    "sellerId": "NODE-102",
+    "kwhTraded": 1.5,
+    "clearingPrice": 0.15,
+    "totalCost": 0.22,
+    "timestamp": "2026-12-14T20:08:50.884517900"
+  }
+]
