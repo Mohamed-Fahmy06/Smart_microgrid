@@ -1,23 +1,23 @@
 [
   {
     "panelAreaSqM": 45.0,
-    "solarIrradiance": 0.75,
+    "solarIrradiance": 0.5,
     "minSellPricePerKwh": 0.1,
     "baseHomeLoadKw": 1.5,
     "nodeId": "NODE-101",
     "ownerName": "Alice (Solar Villa)",
-    "walletBalance": 51.86300000000001,
+    "walletBalance": 65.60600000000001,
     "online": true,
     "nodeType": "SOLAR"
   },
   {
     "panelAreaSqM": 35.0,
-    "solarIrradiance": 0.75,
+    "solarIrradiance": 0.5,
     "minSellPricePerKwh": 0.11,
     "baseHomeLoadKw": 1.5,
     "nodeId": "NODE-102",
     "ownerName": "Bob (Eco Roof)",
-    "walletBalance": 41.299,
+    "walletBalance": 50.788000000000025,
     "online": true,
     "nodeType": "SOLAR"
   },
@@ -55,7 +55,7 @@
     "loadMultiplier": 1.0,
     "nodeId": "NODE-104",
     "ownerName": "Charlie Family",
-    "walletBalance": 30.941999999999993,
+    "walletBalance": 8.717999999999991,
     "online": true,
     "nodeType": "RESIDENTIAL"
   },
@@ -77,7 +77,7 @@
     "loadMultiplier": 1.0,
     "nodeId": "NODE-105",
     "ownerName": "Diana Apartment",
-    "walletBalance": 24.184,
+    "walletBalance": 23.176000000000005,
     "online": true,
     "nodeType": "RESIDENTIAL"
   }
