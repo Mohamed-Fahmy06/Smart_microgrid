@@ -6,10 +6,11 @@ A Java 17 simulation and desktop control room application for an autonomous neig
 
 - **Control Room GUI (`MicrogridGuiDashboard`)**:
   - Real-time KPI cards for **Grid Frequency**, **Total Supply**, **Total Demand**, and **Market Price**.
-  - **Connected Nodes** table with live search, type filtering (`Solar Producer`, `Battery Bank`, `Residential`), status badges (`ONLINE`, `SHEDDING`, `OFFLINE`), and a double-click **Node Inspector** dialog.
+  - **Connected Nodes** table with live search, type filtering (`Solar Producer`, `Battery Bank`, `Residential`), status badges (`ONLINE`, `SHEDDING`, `OFFLINE`), `+ Add Grid Node` dialog (which immediately queues the new node's order in the `PriorityQueue`), and a double-click **Node Inspector** dialog.
+  - **Live Order Book (PriorityQueue)** side panel showing active **BUY (Max-Heap)** vs. **SELL (Min-Heap)** bids in real time.
   - **24-Hour Supply vs. Demand** live telemetry trend chart.
   - **Live Activity** feed filterable by `All Events`, `Trades Only`, or `Alerts Only`.
-  - Simulation playback (`Step +1 Hour`, `Auto-Run` at `1x` / `2x` / `5x` speed) and test scenarios (`Heatwave`, `Cloud Cover`, `Evening Peak`).
+  - Simulation playback (`Step +1h` / shortcut `S`, `Auto-Run` / shortcut `Space` at `1x` / `2x` / `5x` speed) and test scenarios (`Heatwave`, `Cloud Cover`, `Evening Peak`).
 - **Autonomous P2P Energy Market (`EnergyMarketEngine`)**:
   - Matches `BUY` and `SELL` `EnergyOrder`s using dual `PriorityQueue`s (highest buyer bid with lowest seller ask).
   - Runtime-switchable `PricingStrategy`:
@@ -60,10 +61,11 @@ smart-microgrid/
 mvn test
 ```
 
-### Build & Run Application
+### Build & Run Executable Fat JAR (Windows / No IDE Required)
 
 ```bash
-mvn compile exec:java -Dexec.mainClass="src.main.java.com.smartgrid.ui.Main"
+mvn package
+java -jar target/smart-microgrid-1.0-SNAPSHOT.jar
 ```
 
 Or open the project in **Apache NetBeans** and run `src.main.java.com.smartgrid.ui.Main`.

@@ -17,10 +17,13 @@ import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
 import javax.swing.text.*;
 import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.geom.Path2D;
 import java.awt.geom.RoundRectangle2D;
+import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
@@ -59,6 +62,10 @@ public class MicrogridGuiDashboard extends JFrame {
     private JComboBox<String> typeFilterCombo;
     private PowerTrendChartPanel trendChartPanel;
 
+    // Live Order Book Ticker
+    private JTextPane buyBookPane, sellBookPane;
+    private PillLabel orderBookModePill;
+
     // Live Activity Feed
     private JTextPane logPane;
     private StyledDocument logDoc;
@@ -78,18 +85,71 @@ public class MicrogridGuiDashboard extends JFrame {
         initWindow();
         initTimer();
         buildLayout();
+        registerKeyboardShortcuts();
         recordChartPoint();
         refreshDashboard();
     }
 
     private void initWindow() {
         setTitle("Smart Microgrid — Autonomous P2P Energy Exchange");
+        setIconImage(createEnergyBoltIcon());
         setSize(1280, 820);
         setMinimumSize(new Dimension(1120, 740));
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         getContentPane().setBackground(BG_DARK);
         setLayout(new BorderLayout(14, 14));
+    }
+
+    private Image createEnergyBoltIcon() {
+        int size = 64;
+        BufferedImage img = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g2 = img.createGraphics();
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+
+        g2.setColor(BG_DARK);
+        g2.fillRoundRect(2, 2, size - 4, size - 4, 16, 16);
+        g2.setColor(ACCENT_CYAN);
+        g2.setStroke(new BasicStroke(2.5f));
+        g2.drawRoundRect(2, 2, size - 4, size - 4, 16, 16);
+
+        Path2D bolt = new Path2D.Float();
+        bolt.moveTo(36, 10);
+        bolt.lineTo(17, 35);
+        bolt.lineTo(31, 35);
+        bolt.lineTo(27, 54);
+        bolt.lineTo(47, 29);
+        bolt.lineTo(33, 29);
+        bolt.closePath();
+
+        g2.setPaint(new GradientPaint(18, 10, ACCENT_CYAN, 46, 54, ACCENT_GREEN));
+        g2.fill(bolt);
+        g2.dispose();
+        return img;
+    }
+
+    private void registerKeyboardShortcuts() {
+        JRootPane root = getRootPane();
+        InputMap im = root.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
+        ActionMap am = root.getActionMap();
+
+        im.put(KeyStroke.getKeyStroke(KeyEvent.VK_SPACE, 0), "toggleAutoPlay");
+        am.put("toggleAutoPlay", new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                if (KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner() instanceof JTextField) return;
+                toggleAutoPlay();
+            }
+        });
+
+        im.put(KeyStroke.getKeyStroke(KeyEvent.VK_S, 0), "stepHour");
+        am.put("stepHour", new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                if (KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner() instanceof JTextField) return;
+                handleStepHour();
+            }
+        });
     }
 
     private void initTimer() {
@@ -113,8 +173,11 @@ public class MicrogridGuiDashboard extends JFrame {
         trendChartPanel = new PowerTrendChartPanel();
         leftWorkspace.add(trendChartPanel, BorderLayout.SOUTH);
 
-        JPanel rightWorkspace = buildTradeLogPanel();
-        rightWorkspace.setPreferredSize(new Dimension(390, 500));
+        JPanel rightWorkspace = new JPanel(new BorderLayout(0, 12));
+        rightWorkspace.setOpaque(false);
+        rightWorkspace.setPreferredSize(new Dimension(410, 500));
+        rightWorkspace.add(buildOrderBookPanel(), BorderLayout.NORTH);
+        rightWorkspace.add(buildTradeLogPanel(), BorderLayout.CENTER);
 
         JSplitPane centerSplit = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, leftWorkspace, rightWorkspace);
         centerSplit.setResizeWeight(0.67);
@@ -313,7 +376,8 @@ public class MicrogridGuiDashboard extends JFrame {
         typeFilterCombo = createStyledCombo(new String[]{"All Types", "Solar Producer", "Battery Bank", "Residential"});
         typeFilterCombo.addActionListener(e -> refreshDashboard());
 
-        ModernButton addNodeBtn = new ModernButton("+ Add Node", ACCENT_INDIGO, TEXT_PRIMARY, null);
+        ModernButton addNodeBtn = new ModernButton("+ Add Grid Node", ACCENT_INDIGO, TEXT_PRIMARY, null);
+        addNodeBtn.setToolTipText("Dynamically connect a new node and queue its order in the PriorityQueue");
         addNodeBtn.addActionListener(e -> openAddNodeDialog());
 
         actions.add(searchField);
@@ -445,6 +509,57 @@ public class MicrogridGuiDashboard extends JFrame {
         return panel;
     }
 
+    private JPanel buildOrderBookPanel() {
+        RoundedPanel panel = new RoundedPanel(SURFACE, BORDER_COLOR, 12);
+        panel.setLayout(new BorderLayout(0, 8));
+        panel.setPreferredSize(new Dimension(410, 200));
+        panel.setBorder(new EmptyBorder(12, 16, 12, 16));
+
+        JPanel topBar = new JPanel(new BorderLayout(8, 0));
+        topBar.setOpaque(false);
+        JLabel title = new JLabel("Live Order Book (PriorityQueue)");
+        title.setFont(new Font("SansSerif", Font.BOLD, 13));
+        title.setForeground(TEXT_PRIMARY);
+        orderBookModePill = new PillLabel("LAST CYCLE", ACCENT_CYAN);
+        topBar.add(title, BorderLayout.WEST);
+        topBar.add(orderBookModePill, BorderLayout.EAST);
+        panel.add(topBar, BorderLayout.NORTH);
+
+        JPanel columns = new JPanel(new GridLayout(1, 2, 10, 0));
+        columns.setOpaque(false);
+
+        buyBookPane = createOrderBookPane();
+        sellBookPane = createOrderBookPane();
+
+        columns.add(wrapOrderBookColumn("BUY (Max-Heap)", ACCENT_GREEN, buyBookPane));
+        columns.add(wrapOrderBookColumn("SELL (Min-Heap)", ACCENT_AMBER, sellBookPane));
+        panel.add(columns, BorderLayout.CENTER);
+        return panel;
+    }
+
+    private JTextPane createOrderBookPane() {
+        JTextPane pane = new JTextPane();
+        pane.setEditable(false);
+        pane.setBackground(SURFACE_ALT);
+        pane.setFont(new Font("Monospaced", Font.PLAIN, 11));
+        pane.setBorder(new EmptyBorder(6, 8, 6, 8));
+        return pane;
+    }
+
+    private JPanel wrapOrderBookColumn(String headerText, Color accent, JTextPane pane) {
+        JPanel col = new JPanel(new BorderLayout(0, 4));
+        col.setOpaque(false);
+        JLabel header = new JLabel(headerText);
+        header.setFont(new Font("SansSerif", Font.BOLD, 11));
+        header.setForeground(accent);
+        JScrollPane scroll = new JScrollPane(pane);
+        scroll.getViewport().setBackground(SURFACE_ALT);
+        scroll.setBorder(BorderFactory.createLineBorder(BORDER_COLOR));
+        col.add(header, BorderLayout.NORTH);
+        col.add(scroll, BorderLayout.CENTER);
+        return col;
+    }
+
     private JPanel buildTradeLogPanel() {
         RoundedPanel panel = new RoundedPanel(SURFACE, BORDER_COLOR, 12);
         panel.setLayout(new BorderLayout(0, 10));
@@ -492,10 +607,12 @@ public class MicrogridGuiDashboard extends JFrame {
         JPanel leftControls = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         leftControls.setOpaque(false);
 
-        ModernButton stepBtn = new ModernButton("⏭ Step +1 Hour", ACCENT_GREEN, BG_DARK, null);
+        ModernButton stepBtn = new ModernButton("⏭ Step +1h (S)", ACCENT_GREEN, BG_DARK, null);
+        stepBtn.setToolTipText("Advance simulation by 1 hour (Shortcut: S)");
         stepBtn.addActionListener(e -> handleStepHour());
 
-        autoPlayBtn = new ModernButton("▶ Auto-Run", ACCENT_CYAN, BG_DARK, null);
+        autoPlayBtn = new ModernButton("▶ Auto-Run (Space)", ACCENT_CYAN, BG_DARK, null);
+        autoPlayBtn.setToolTipText("Toggle 24h auto-play simulation (Shortcut: Space)");
         autoPlayBtn.addActionListener(e -> toggleAutoPlay());
 
         speedCombo = createStyledCombo(new String[]{"1x Speed", "2x Speed", "5x Speed"});
@@ -573,11 +690,11 @@ public class MicrogridGuiDashboard extends JFrame {
     private void toggleAutoPlay() {
         if (autoPlayTimer.isRunning()) {
             autoPlayTimer.stop();
-            autoPlayBtn.setText("▶ Auto-Run");
+            autoPlayBtn.setText("▶ Auto-Run (Space)");
             autoPlayBtn.setBaseColor(ACCENT_CYAN);
         } else {
             autoPlayTimer.start();
-            autoPlayBtn.setText("⏸ Pause");
+            autoPlayBtn.setText("⏸ Pause (Space)");
             autoPlayBtn.setBaseColor(ACCENT_AMBER);
         }
     }
@@ -703,7 +820,9 @@ public class MicrogridGuiDashboard extends JFrame {
 
                 GridNode node;
                 if ("Solar Producer".equals(selected)) {
-                    node = new SolarProducerNode(id, owner, wallet, spec, 0.10);
+                    SolarProducerNode solar = new SolarProducerNode(id, owner, wallet, spec, 0.10);
+                    solar.setSolarIrradiance(controller.getClock().getCurrentSolarIrradiance());
+                    node = solar;
                 } else if ("Battery Storage".equals(selected)) {
                     node = new BatteryStorageNode(id, owner, wallet, spec, spec * 0.7, 12.0);
                 } else {
@@ -715,7 +834,13 @@ public class MicrogridGuiDashboard extends JFrame {
                 }
 
                 controller.getSubstation().registerNode(node);
-                appendLog("➕ Connected " + id + " (" + owner + ")", ACCENT_CYAN, "INFO");
+                if (node instanceof EnergyTradable tradable) {
+                    double supply = controller.getSubstation().getTotalSupplyKw();
+                    double demand = controller.getSubstation().getTotalDemandKw();
+                    double price = controller.getMarketEngine().getPricingStrategy().calculateMarketPrice(supply, demand);
+                    controller.getMarketEngine().submitOrder(tradable.createOrder(price));
+                }
+                appendLog("➕ Connected " + id + " (" + owner + ") — joined PriorityQueue", ACCENT_CYAN, "INFO");
                 refreshDashboard();
                 dialog.dispose();
             } catch (NumberFormatException ex) {
@@ -819,6 +944,39 @@ public class MicrogridGuiDashboard extends JFrame {
                     statusText
             });
         }
+
+        refreshOrderBookTicker();
+    }
+
+    private void refreshOrderBookTicker() {
+        var engine = controller.getMarketEngine();
+        List<EnergyOrder> liveBuys = engine.getLiveBuyOrders();
+        List<EnergyOrder> liveSells = engine.getLiveSellOrders();
+        boolean isLive = !liveBuys.isEmpty() || !liveSells.isEmpty();
+
+        orderBookModePill.setText(isLive ? "LIVE QUEUE" : "LAST CYCLE");
+        List<EnergyOrder> buys = isLive ? liveBuys : engine.getLastBuyBook();
+        List<EnergyOrder> sells = isLive ? liveSells : engine.getLastSellBook();
+
+        renderOrderList(buyBookPane, buys, ACCENT_GREEN, "No buy bids");
+        renderOrderList(sellBookPane, sells, ACCENT_AMBER, "No sell offers");
+    }
+
+    private void renderOrderList(JTextPane pane, List<EnergyOrder> orders, Color color, String emptyMsg) {
+        pane.setText("");
+        StyledDocument doc = pane.getStyledDocument();
+        SimpleAttributeSet attrs = new SimpleAttributeSet();
+        if (orders.isEmpty()) {
+            StyleConstants.setForeground(attrs, TEXT_MUTED);
+            try { doc.insertString(0, emptyMsg, attrs); } catch (BadLocationException ignored) {}
+            return;
+        }
+        StyleConstants.setForeground(attrs, color);
+        StringBuilder sb = new StringBuilder();
+        for (EnergyOrder o : orders) {
+            sb.append(String.format("%-8s $%.2f  %.1fkW%n", o.getNodeId(), o.getPricePerKwh(), o.getQuantityKwh()));
+        }
+        try { doc.insertString(0, sb.toString().trim(), attrs); } catch (BadLocationException ignored) {}
     }
 
     private void appendLog(String text, Color color, String category) {

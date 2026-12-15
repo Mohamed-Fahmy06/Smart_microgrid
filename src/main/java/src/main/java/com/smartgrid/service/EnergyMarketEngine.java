@@ -19,6 +19,8 @@ public class EnergyMarketEngine {
     private final PriorityQueue<EnergyOrder> buyOrders = new PriorityQueue<>(Comparator.reverseOrder());
     // Min-Heap for sellers (cheapest offer first)
     private final PriorityQueue<EnergyOrder> sellOrders = new PriorityQueue<>();
+    private List<EnergyOrder> lastBuyBook = List.of();
+    private List<EnergyOrder> lastSellBook = List.of();
     private PricingStrategy pricingStrategy;
 
     public EnergyMarketEngine(PricingStrategy initialStrategy) {
@@ -42,7 +44,32 @@ public class EnergyMarketEngine {
         }
     }
 
+    public List<EnergyOrder> getLiveBuyOrders() {
+        return buyOrders.stream().sorted(Comparator.reverseOrder()).toList();
+    }
+
+    public List<EnergyOrder> getLiveSellOrders() {
+        return sellOrders.stream().sorted().toList();
+    }
+
+    public List<EnergyOrder> getLastBuyBook() {
+        return lastBuyBook;
+    }
+
+    public List<EnergyOrder> getLastSellBook() {
+        return lastSellBook;
+    }
+
     public List<TradeRecord> matchOrders(Map<String, GridNode> nodeLookup) {
+        lastBuyBook = buyOrders.stream()
+                .sorted(Comparator.reverseOrder())
+                .map(o -> new EnergyOrder(o.getOrderId(), o.getNodeId(), o.getType(), o.getQuantityKwh(), o.getPricePerKwh()))
+                .toList();
+        lastSellBook = sellOrders.stream()
+                .sorted()
+                .map(o -> new EnergyOrder(o.getOrderId(), o.getNodeId(), o.getType(), o.getQuantityKwh(), o.getPricePerKwh()))
+                .toList();
+
         List<TradeRecord> executedTrades = new ArrayList<>();
 
         while (!buyOrders.isEmpty() && !sellOrders.isEmpty()) {
