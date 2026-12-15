@@ -29,6 +29,10 @@ public class NeighborhoodSubstation {
         }
     }
 
+    public boolean removeNode(String nodeId) {
+        return connectedNodes.removeIf(n -> n.getNodeId().equals(nodeId));
+    }
+
     public List<GridNode> getConnectedNodes() {
         return Collections.unmodifiableList(connectedNodes);
     }

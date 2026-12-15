@@ -12,12 +12,14 @@ package src.main.java.com.smartgrid.model;
 import java.time.LocalDateTime;
 
 public class TradeRecord {
-    private final String buyerId;
-    private final String sellerId;
-    private final double kwhTraded;
-    private final double clearingPrice;
-    private final double totalCost;
-    private final String timestamp;
+    private String buyerId;
+    private String sellerId;
+    private double kwhTraded;
+    private double clearingPrice;
+    private double totalCost;
+    private String timestamp;
+
+    public TradeRecord() {}
 
     public TradeRecord(String buyerId, String sellerId, double kwhTraded, double clearingPrice) {
         this.buyerId = buyerId;

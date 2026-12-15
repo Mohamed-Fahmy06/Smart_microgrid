@@ -22,6 +22,9 @@ public class EnergyMarketEngine {
     private List<EnergyOrder> lastBuyBook = List.of();
     private List<EnergyOrder> lastSellBook = List.of();
     private PricingStrategy pricingStrategy;
+    private double totalVolumeKwh = 0.0;
+    private int totalTradesCleared = 0;
+    private double wheelingFeeRate = 0.0;
 
     public EnergyMarketEngine(PricingStrategy initialStrategy) {
         this.pricingStrategy = initialStrategy;
@@ -54,6 +57,20 @@ public class EnergyMarketEngine {
 
     public List<EnergyOrder> getLastBuyBook() {
         return lastBuyBook;
+    }
+
+    public double getTotalVolumeKwh() { return totalVolumeKwh; }
+    public int getTotalTradesCleared() { return totalTradesCleared; }
+    public void setWheelingFeeRate(double rate) { this.wheelingFeeRate = Math.max(0.0, Math.min(0.25, rate)); }
+    public double getWheelingFeeRate() { return wheelingFeeRate; }
+
+    public void clearOrderBook() {
+        buyOrders.clear();
+        sellOrders.clear();
+        lastBuyBook = List.of();
+        lastSellBook = List.of();
+        totalVolumeKwh = 0.0;
+        totalTradesCleared = 0;
     }
 
     public List<EnergyOrder> getLastSellBook() {
@@ -91,12 +108,15 @@ public class EnergyMarketEngine {
             try {
                 if (buyerNode != null && sellerNode != null) {
                     buyerNode.debitWallet(totalCost);
+                    double sellerProceeds = totalCost * (1.0 - wheelingFeeRate);
                     if (buyerNode instanceof EnergyTradable tradableBuyer) {
                         tradableBuyer.settleTransaction(tradeQty, totalCost, true);
                     }
                     if (sellerNode instanceof EnergyTradable tradableSeller) {
-                        tradableSeller.settleTransaction(tradeQty, totalCost, false);
+                        tradableSeller.settleTransaction(tradeQty, sellerProceeds, false);
                     }
+                    totalVolumeKwh += tradeQty;
+                    totalTradesCleared++;
                     executedTrades.add(new TradeRecord(buyerNode.getNodeId(), sellerNode.getNodeId(), tradeQty, clearingPrice));
                 }
 
@@ -113,8 +133,21 @@ public class EnergyMarketEngine {
             }
         }
 
-        buyOrders.clear();
-        sellOrders.clear();
+        // Persist unmatched orders across hours until their TTL expires
+        retainActiveOrders(buyOrders);
+        retainActiveOrders(sellOrders);
         return executedTrades;
+    }
+
+    private void retainActiveOrders(PriorityQueue<EnergyOrder> queue) {
+        List<EnergyOrder> retained = new ArrayList<>();
+        while (!queue.isEmpty()) {
+            EnergyOrder order = queue.poll();
+            order.decrementTtl();
+            if (!order.isExpired() && order.getQuantityKwh() > 0.01) {
+                retained.add(order);
+            }
+        }
+        queue.addAll(retained);
     }
 }

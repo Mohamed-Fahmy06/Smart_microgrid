@@ -23,9 +23,12 @@ import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.event.MouseMotionAdapter;
 import java.awt.geom.Path2D;
 import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
+import java.io.FileWriter;
+import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
@@ -50,12 +53,14 @@ public class MicrogridGuiDashboard extends JFrame {
     private static final Color TEXT_MUTED = new Color(148, 163, 184);
 
     // Header & KPI Controls
+    private PillLabel scenarioPill;
     private PillLabel solarPill;
     private PillLabel timePill;
     private JLabel freqValueLabel, freqStatusLabel;
     private JLabel priceValueLabel, priceStrategySubLabel;
     private JLabel supplyValueLabel, demandValueLabel;
     private SmoothProgressBar supplyBar, demandBar;
+    private boolean wasCriticalStress = false;
 
     // Table, Filter & Chart
     private DefaultTableModel nodeTableModel;
@@ -237,9 +242,11 @@ public class MicrogridGuiDashboard extends JFrame {
         brand.add(titleStack);
 
         // Status & Controls Right
-        JPanel rightInfo = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        JPanel rightInfo = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         rightInfo.setOpaque(false);
 
+        scenarioPill = new PillLabel("", ACCENT_RED);
+        scenarioPill.setVisible(false);
         solarPill = new PillLabel("☀ Solar 62%", ACCENT_AMBER);
         timePill = new PillLabel("🕒 Day 1 · 08:00", ACCENT_CYAN);
 
@@ -259,20 +266,28 @@ public class MicrogridGuiDashboard extends JFrame {
             refreshDashboard();
         });
 
+        ModernButton exportBtn = new ModernButton("Export CSV", SURFACE_ALT, TEXT_PRIMARY, BORDER_COLOR);
+        exportBtn.setToolTipText("Export nodes and trade history to CSV");
+        exportBtn.addActionListener(e -> exportCsvReport());
+
         ModernButton resetBtn = new ModernButton("Reset", SURFACE_ALT, TEXT_MUTED, BORDER_COLOR);
         resetBtn.setToolTipText("Reset simulation to default neighborhood");
         resetBtn.addActionListener(e -> {
             if (autoPlayTimer.isRunning()) toggleAutoPlay();
             controller.resetNeighborhood(DataSeeder.createDefaultNeighborhood());
+            scenarioPill.setVisible(false);
+            wasCriticalStress = false;
             trendChartPanel.clearHistory();
             recordChartPoint();
             appendLog("🔄 Neighborhood reset to default seeded nodes.", TEXT_MUTED, "INFO");
             refreshDashboard();
         });
 
+        rightInfo.add(scenarioPill);
         rightInfo.add(solarPill);
         rightInfo.add(timePill);
         rightInfo.add(strategyCombo);
+        rightInfo.add(exportBtn);
         rightInfo.add(resetBtn);
 
         header.add(brand, BorderLayout.WEST);
@@ -655,8 +670,12 @@ public class MicrogridGuiDashboard extends JFrame {
         heatwaveBtn.setToolTipText("Doubles AC load to trigger Brownout Observer");
         heatwaveBtn.addActionListener(e -> {
             controller.triggerHeatwaveEvent();
+            scenarioPill.setText("🔥 Heatwave");
+            scenarioPill.setAccent(ACCENT_RED);
+            scenarioPill.setVisible(true);
             appendLog("🔥 [SCENARIO] Heatwave triggered — AC load doubled.", ACCENT_AMBER, "ALERT");
             if (controller.getMonitor().getStatus() == GridStatus.CRITICAL_STRESS) {
+                wasCriticalStress = true;
                 appendLog("🛡 [LOAD SHED] Non-essential appliances shed to stabilize frequency.", ACCENT_RED, "ALERT");
             }
             recordChartPoint();
@@ -667,6 +686,9 @@ public class MicrogridGuiDashboard extends JFrame {
         cloudBtn.setToolTipText("Drops solar irradiance to 15%");
         cloudBtn.addActionListener(e -> {
             controller.triggerCloudCoverEvent();
+            scenarioPill.setText("☁ Cloud Cover");
+            scenarioPill.setAccent(ACCENT_AMBER);
+            scenarioPill.setVisible(true);
             appendLog("☁ [SCENARIO] Heavy cloud cover — Solar output dropped to 15%.", ACCENT_AMBER, "ALERT");
             recordChartPoint();
             refreshDashboard();
@@ -676,6 +698,9 @@ public class MicrogridGuiDashboard extends JFrame {
         eveningBtn.setToolTipText("Jumps to 19:00 evening peak demand");
         eveningBtn.addActionListener(e -> {
             controller.fastForwardToEveningPeak();
+            scenarioPill.setText("🌙 Peak 19:00");
+            scenarioPill.setAccent(ACCENT_CYAN);
+            scenarioPill.setVisible(true);
             appendLog("🌙 [SCENARIO] Fast-forwarded to 19:00 Evening Peak (0% Solar).", ACCENT_CYAN, "INFO");
             recordChartPoint();
             refreshDashboard();
@@ -715,11 +740,17 @@ public class MicrogridGuiDashboard extends JFrame {
 
     private void handleStepHour() {
         try {
+            scenarioPill.setVisible(false);
             List<TradeRecord> trades = controller.stepOneHour();
             appendLog(String.format("— %s —", controller.getClock().getFormattedTime()), TEXT_PRIMARY, "INFO");
 
-            if (controller.getMonitor().getStatus() == GridStatus.CRITICAL_STRESS) {
+            GridStatus st = controller.getMonitor().getStatus();
+            if (st == GridStatus.CRITICAL_STRESS) {
+                wasCriticalStress = true;
                 appendLog("⚠ [BROWNOUT] Freq < 49.2 Hz — Load shedding active.", ACCENT_RED, "ALERT");
+            } else if (wasCriticalStress && st == GridStatus.NORMAL) {
+                wasCriticalStress = false;
+                appendLog("✅ [RECOVERY] Frequency stabilized — Sheddable appliances restored!", ACCENT_GREEN, "INFO");
             }
             if (trades.isEmpty()) {
                 appendLog("• No P2P trades cleared this hour.", TEXT_MUTED, "INFO");
@@ -744,44 +775,86 @@ public class MicrogridGuiDashboard extends JFrame {
         if (target == null) return;
 
         JDialog dialog = new JDialog(this, "Node Inspector — " + target.getNodeId(), true);
-        dialog.setSize(440, 350);
+        dialog.setSize(470, 410);
         dialog.setLocationRelativeTo(this);
         dialog.getContentPane().setBackground(BG_DARK);
         dialog.setLayout(new BorderLayout(12, 12));
         ((JPanel) dialog.getContentPane()).setBorder(new EmptyBorder(16, 16, 16, 16));
 
-        JTextArea details = new JTextArea();
-        details.setEditable(false);
-        details.setBackground(SURFACE_ALT);
-        details.setForeground(TEXT_PRIMARY);
-        details.setFont(new Font("Monospaced", Font.PLAIN, 12));
-        details.setBorder(new EmptyBorder(12, 12, 12, 12));
+        // Header info card
+        RoundedPanel infoCard = new RoundedPanel(SURFACE, BORDER_COLOR, 10);
+        infoCard.setLayout(new GridLayout(3, 2, 8, 4));
+        infoCard.setBorder(new EmptyBorder(10, 12, 10, 12));
+        infoCard.add(createFormLabel("Node: " + target.getNodeId()));
+        infoCard.add(createFormLabel("Owner: " + target.getOwnerName()));
+        infoCard.add(createFormLabel("Status: " + (target.isOnline() ? "ONLINE" : "OFFLINE")));
+        infoCard.add(createFormLabel(String.format("Wallet: $%.2f", target.getWalletBalance())));
+        infoCard.add(createFormLabel(String.format("Net Power: %+.2f kW", target.calculateNetEnergyKw())));
+        dialog.add(infoCard, BorderLayout.NORTH);
 
-        StringBuilder sb = new StringBuilder();
-        sb.append("Node ID : ").append(target.getNodeId()).append("\n");
-        sb.append("Owner   : ").append(target.getOwnerName()).append("\n");
-        sb.append("Status  : ").append(target.isOnline() ? "ONLINE" : "OFFLINE").append("\n");
-        sb.append(String.format("Wallet  : $%.2f%n", target.getWalletBalance()));
-        sb.append(String.format("Net kW  : %+.2f kW%n%n", target.calculateNetEnergyKw()));
+        // Interactive center panel
+        RoundedPanel centerPanel = new RoundedPanel(SURFACE_ALT, BORDER_COLOR, 10);
+        centerPanel.setLayout(new BorderLayout(8, 8));
+        centerPanel.setBorder(new EmptyBorder(12, 12, 12, 12));
 
         if (target instanceof ResidentialConsumerNode home) {
-            sb.append("APPLIANCES:\n");
+            JLabel hdr = new JLabel("Appliances (Click to toggle ON/OFF live)");
+            hdr.setFont(new Font("SansSerif", Font.BOLD, 12));
+            hdr.setForeground(ACCENT_CYAN);
+            centerPanel.add(hdr, BorderLayout.NORTH);
+
+            JPanel list = new JPanel();
+            list.setLayout(new BoxLayout(list, BoxLayout.Y_AXIS));
+            list.setOpaque(false);
             for (Appliance a : home.getAppliances()) {
-                sb.append(String.format("• %-20s | %4.1f kW | %-9s | %s%n",
-                        a.getName(), a.getPowerRatingKw(),
-                        a.isEssential() ? "ESSENTIAL" : "SHEDDABLE",
-                        a.isActive() ? "ON" : "OFF (SHED)"));
+                String tag = a.isEssential() ? "ESSENTIAL" : "SHEDDABLE";
+                JCheckBox cb = new JCheckBox(String.format("%s  (%.1f kW · %s)", a.getName(), a.getRatedPowerKw(), tag), a.isActive());
+                cb.setOpaque(false);
+                cb.setForeground(a.isActive() ? TEXT_PRIMARY : ACCENT_AMBER);
+                cb.setFont(new Font("SansSerif", Font.PLAIN, 12));
+                cb.addActionListener(ev -> {
+                    a.setActive(cb.isSelected());
+                    cb.setForeground(cb.isSelected() ? TEXT_PRIMARY : ACCENT_AMBER);
+                    controller.getMonitor().evaluateGridHealth(
+                            controller.getSubstation().getTotalSupplyKw(),
+                            controller.getSubstation().getTotalDemandKw());
+                    appendLog("🎛 " + target.getNodeId() + " " + a.getName() + " → " + (cb.isSelected() ? "ON" : "OFF"), ACCENT_CYAN, "INFO");
+                    refreshDashboard();
+                });
+                list.add(cb);
+                list.add(Box.createVerticalStrut(4));
             }
+            JScrollPane sp = new JScrollPane(list);
+            sp.getViewport().setBackground(SURFACE_ALT);
+            sp.setBorder(null);
+            centerPanel.add(sp, BorderLayout.CENTER);
         } else if (target instanceof BatteryStorageNode bat) {
-            sb.append(String.format("Battery Charge: %.1f / %.1f kWh%n",
-                    bat.getCurrentChargeKwh(), bat.getCapacityKwh()));
+            double pct = (bat.getCurrentChargeKwh() / bat.getCapacityKwh()) * 100.0;
+            JLabel hdr = new JLabel(String.format("Battery State of Charge: %.1f / %.1f kWh (%.0f%%)",
+                    bat.getCurrentChargeKwh(), bat.getCapacityKwh(), pct));
+            hdr.setFont(new Font("SansSerif", Font.BOLD, 12));
+            hdr.setForeground(ACCENT_CYAN);
+            SmoothProgressBar socBar = new SmoothProgressBar(ACCENT_GREEN);
+            socBar.setValue((int) Math.round(pct * 1.5));
+            centerPanel.add(hdr, BorderLayout.NORTH);
+            centerPanel.add(socBar, BorderLayout.CENTER);
+        } else if (target instanceof SolarProducerNode solar) {
+            JLabel hdr = new JLabel(String.format("Solar Panel Area: %.1f m² (Irradiance: %.0f%%)",
+                    solar.getPanelAreaSqM(), solar.getSolarIrradiance() * 100));
+            hdr.setFont(new Font("SansSerif", Font.PLAIN, 12));
+            hdr.setForeground(TEXT_PRIMARY);
+            centerPanel.add(hdr, BorderLayout.NORTH);
         }
-        details.setText(sb.toString());
+        dialog.add(centerPanel, BorderLayout.CENTER);
+
+        // Footer actions: Toggle Online + Remove Node
+        JPanel footer = new JPanel(new GridLayout(1, 2, 10, 0));
+        footer.setOpaque(false);
 
         ModernButton toggleOnlineBtn = new ModernButton(
-                target.isOnline() ? "Disconnect Node (Go Offline)" : "Reconnect Node (Go Online)",
-                target.isOnline() ? ACCENT_RED : ACCENT_GREEN,
-                target.isOnline() ? TEXT_PRIMARY : BG_DARK,
+                target.isOnline() ? "Disconnect (Offline)" : "Reconnect (Online)",
+                target.isOnline() ? ACCENT_AMBER : ACCENT_GREEN,
+                BG_DARK,
                 null
         );
         toggleOnlineBtn.addActionListener(e -> {
@@ -791,11 +864,48 @@ public class MicrogridGuiDashboard extends JFrame {
             dialog.dispose();
         });
 
-        JScrollPane sp = new JScrollPane(details);
-        sp.setBorder(BorderFactory.createLineBorder(BORDER_COLOR));
-        dialog.add(sp, BorderLayout.CENTER);
-        dialog.add(toggleOnlineBtn, BorderLayout.SOUTH);
+        ModernButton removeBtn = new ModernButton("Remove Node", ACCENT_RED, TEXT_PRIMARY, null);
+        removeBtn.addActionListener(e -> {
+            controller.removeNode(target.getNodeId());
+            appendLog("🗑 Removed node " + target.getNodeId() + " (" + target.getOwnerName() + ")", ACCENT_RED, "ALERT");
+            refreshDashboard();
+            dialog.dispose();
+        });
+
+        footer.add(toggleOnlineBtn);
+        footer.add(removeBtn);
+        dialog.add(footer, BorderLayout.SOUTH);
         dialog.setVisible(true);
+    }
+
+    private void exportCsvReport() {
+        JFileChooser chooser = new JFileChooser();
+        chooser.setDialogTitle("Export Microgrid CSV Report");
+        chooser.setSelectedFile(new java.io.File("microgrid_report.csv"));
+        if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) return;
+
+        try (PrintWriter out = new PrintWriter(new FileWriter(chooser.getSelectedFile()))) {
+            out.println("=== MICROGRID NODES ===");
+            out.println("NodeId,Owner,Online,NetPowerKw,WalletBalance");
+            for (GridNode n : controller.getSubstation().getConnectedNodes()) {
+                out.printf("%s,%s,%s,%.2f,%.2f%n",
+                        n.getNodeId(), n.getOwnerName().replace(",", " "),
+                        n.isOnline(), n.calculateNetEnergyKw(), n.getWalletBalance());
+            }
+            out.println();
+            out.println("=== TRADE HISTORY ===");
+            out.println("Timestamp,Seller,Buyer,KwhTraded,ClearingPrice,TotalCost");
+            for (TradeRecord t : controller.getTradeRepository().findAll()) {
+                out.printf("%s,%s,%s,%.2f,%.2f,%.2f%n",
+                        t.getTimestamp(), t.getSellerId(), t.getBuyerId(),
+                        t.getKwhTraded(), t.getClearingPrice(), t.getTotalCost());
+            }
+            appendLog("📄 Exported CSV report to " + chooser.getSelectedFile().getName(), ACCENT_CYAN, "INFO");
+            JOptionPane.showMessageDialog(this, "Report exported to:\n" + chooser.getSelectedFile().getAbsolutePath(),
+                    "Export Successful", JOptionPane.INFORMATION_MESSAGE);
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Export failed: " + ex.getMessage(), "Export Error", JOptionPane.ERROR_MESSAGE);
+        }
     }
 
     private void openAddNodeDialog() {
@@ -890,7 +1000,8 @@ public class MicrogridGuiDashboard extends JFrame {
 
     private void recordChartPoint() {
         var sub = controller.getSubstation();
-        trendChartPanel.addDataPoint(sub.getTotalSupplyKw(), sub.getTotalDemandKw());
+        String hourLabel = String.format("%02d:00", controller.getClock().getCurrentHour());
+        trendChartPanel.addDataPoint(hourLabel, sub.getTotalSupplyKw(), sub.getTotalDemandKw());
     }
 
     public void refreshDashboard() {
@@ -923,7 +1034,10 @@ public class MicrogridGuiDashboard extends JFrame {
         supplyValueLabel.setText(String.format("%.2f kW", supply));
         demandValueLabel.setText(String.format("%.2f kW", demand));
         priceValueLabel.setText(String.format("$%.2f / kWh", price));
-        priceStrategySubLabel.setText(controller.getMarketEngine().getPricingStrategy().getName() + " active");
+        priceStrategySubLabel.setText(String.format("%s · %d trades (%.1f kWh)",
+                controller.getMarketEngine().getPricingStrategy().getName(),
+                controller.getMarketEngine().getTotalTradesCleared(),
+                controller.getMarketEngine().getTotalVolumeKwh()));
 
         supplyBar.setValue((int) Math.min(150, supply));
         demandBar.setValue((int) Math.min(150, demand));
@@ -1051,7 +1165,7 @@ public class MicrogridGuiDashboard extends JFrame {
     }
 
     private static class PillLabel extends JLabel {
-        private final Color accent;
+        private Color accent;
 
         public PillLabel(String text, Color accent) {
             super(text, SwingConstants.CENTER);
@@ -1060,6 +1174,12 @@ public class MicrogridGuiDashboard extends JFrame {
             setForeground(accent);
             setBorder(new EmptyBorder(4, 10, 4, 10));
             setOpaque(false);
+        }
+
+        public void setAccent(Color accent) {
+            this.accent = accent;
+            setForeground(accent);
+            repaint();
         }
 
         @Override
@@ -1177,30 +1297,59 @@ public class MicrogridGuiDashboard extends JFrame {
         }
     }
 
-    // Smooth Anti-Aliased Trend Chart
+    // Smooth Anti-Aliased Trend Chart with Interactive Hover Tooltip
     private static class PowerTrendChartPanel extends RoundedPanel {
+        private final LinkedList<String> timeHistory = new LinkedList<>();
         private final LinkedList<Double> supplyHistory = new LinkedList<>();
         private final LinkedList<Double> demandHistory = new LinkedList<>();
         private static final int MAX_POINTS = 24;
+        private int hoverIndex = -1;
 
         public PowerTrendChartPanel() {
             super(SURFACE, BORDER_COLOR, 12);
             setPreferredSize(new Dimension(600, 135));
+            addMouseMotionListener(new MouseMotionAdapter() {
+                @Override
+                public void mouseMoved(MouseEvent e) {
+                    updateHover(e.getX());
+                }
+            });
+            addMouseListener(new MouseAdapter() {
+                @Override
+                public void mouseExited(MouseEvent e) {
+                    hoverIndex = -1;
+                    repaint();
+                }
+            });
         }
 
-        public void addDataPoint(double supply, double demand) {
+        private void updateHover(int mouseX) {
+            int padX = 26;
+            int w = getWidth() - (padX * 2);
+            if (supplyHistory.isEmpty() || w <= 0) return;
+            float ratio = Math.max(0f, Math.min(1f, (mouseX - padX) / (float) w));
+            int idx = Math.round(ratio * (MAX_POINTS - 1));
+            hoverIndex = (idx >= 0 && idx < supplyHistory.size()) ? idx : -1;
+            repaint();
+        }
+
+        public void addDataPoint(String hourLabel, double supply, double demand) {
             if (supplyHistory.size() >= MAX_POINTS) {
+                timeHistory.removeFirst();
                 supplyHistory.removeFirst();
                 demandHistory.removeFirst();
             }
+            timeHistory.add(hourLabel);
             supplyHistory.add(supply);
             demandHistory.add(demand);
             repaint();
         }
 
         public void clearHistory() {
+            timeHistory.clear();
             supplyHistory.clear();
             demandHistory.clear();
+            hoverIndex = -1;
             repaint();
         }
 
@@ -1245,8 +1394,29 @@ public class MicrogridGuiDashboard extends JFrame {
                 for (double v : supplyHistory) maxVal = Math.max(maxVal, v * 1.15);
                 for (double v : demandHistory) maxVal = Math.max(maxVal, v * 1.15);
 
-                drawSeries(g2, supplyHistory, ACCENT_CYAN, padX + 8, padTop + 6, w - 16, h - 12, maxVal);
-                drawSeries(g2, demandHistory, ACCENT_AMBER, padX + 8, padTop + 6, w - 16, h - 12, maxVal);
+                int px = padX + 8, py = padTop + 6, pw = w - 16, ph = h - 12;
+                drawSeries(g2, supplyHistory, ACCENT_CYAN, px, py, pw, ph, maxVal);
+                drawSeries(g2, demandHistory, ACCENT_AMBER, px, py, pw, ph, maxVal);
+
+                if (hoverIndex >= 0 && hoverIndex < supplyHistory.size()) {
+                    int hx = px + Math.round((hoverIndex * (float) pw) / (MAX_POINTS - 1));
+                    g2.setColor(new Color(248, 250, 252, 80));
+                    g2.setStroke(new BasicStroke(1f));
+                    g2.drawLine(hx, padTop + 2, hx, padTop + h - 2);
+
+                    String tip = String.format("%s | S: %.1f kW | D: %.1f kW",
+                            timeHistory.get(hoverIndex), supplyHistory.get(hoverIndex), demandHistory.get(hoverIndex));
+                    g2.setFont(new Font("SansSerif", Font.BOLD, 11));
+                    int tw = g2.getFontMetrics().stringWidth(tip) + 16;
+                    int tx = Math.min(getWidth() - tw - 20, Math.max(padX + 4, hx - tw / 2));
+                    int ty = padTop + 6;
+                    g2.setColor(BG_DARK);
+                    g2.fillRoundRect(tx, ty, tw, 22, 6, 6);
+                    g2.setColor(BORDER_COLOR);
+                    g2.drawRoundRect(tx, ty, tw, 22, 6, 6);
+                    g2.setColor(TEXT_PRIMARY);
+                    g2.drawString(tip, tx + 8, ty + 15);
+                }
             }
             g2.dispose();
         }

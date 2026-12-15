@@ -120,6 +120,7 @@ public class SimulationController {
 
     public void resetNeighborhood(List<GridNode> defaultNodes) {
         substation.clearNodes();
+        marketEngine.clearOrderBook();
         for (GridNode node : defaultNodes) {
             substation.registerNode(node);
             if (node instanceof GridObserver observer) {
@@ -130,9 +131,26 @@ public class SimulationController {
         monitor.evaluateGridHealth(substation.getTotalSupplyKw(), substation.getTotalDemandKw());
     }
 
+    public boolean removeNode(String nodeId) {
+        GridNode target = substation.getConnectedNodes().stream()
+                .filter(n -> n.getNodeId().equals(nodeId))
+                .findFirst().orElse(null);
+        if (target == null) return false;
+        if (target instanceof GridObserver observer) {
+            monitor.removeObserver(observer);
+        }
+        boolean removed = substation.removeNode(nodeId);
+        if (removed) {
+            nodeRepository.saveAll(new ArrayList<>(substation.getConnectedNodes()));
+            monitor.evaluateGridHealth(substation.getTotalSupplyKw(), substation.getTotalDemandKw());
+        }
+        return removed;
+    }
+
     public NeighborhoodSubstation getSubstation() { return substation; }
     public EnergyMarketEngine getMarketEngine() { return marketEngine; }
     public SubstationMonitor getMonitor() { return monitor; }
     public SimulationClock getClock() { return clock; }
     public TelemetryBuffer<GridNode> getTelemetryBuffer() { return telemetryBuffer; }
+    public Repository<TradeRecord, String> getTradeRepository() { return tradeRepository; }
 }

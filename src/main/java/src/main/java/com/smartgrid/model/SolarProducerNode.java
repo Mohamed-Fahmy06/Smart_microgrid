@@ -31,6 +31,9 @@ public class SolarProducerNode extends GridNode implements EnergyTradable {
         this.baseHomeLoadKw = 1.5;
     }
 
+    public double getPanelAreaSqM() { return panelAreaSqM; }
+    public double getSolarIrradiance() { return solarIrradiance; }
+
     public void setSolarIrradiance(double solarIrradiance) {
         if (solarIrradiance < 0.0 || solarIrradiance > 1.0) {
             throw new InvalidTelemetryException("Irradiance must be between 0.0 and 1.0");

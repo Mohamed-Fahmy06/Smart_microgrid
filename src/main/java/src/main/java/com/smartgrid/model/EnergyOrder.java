@@ -18,6 +18,7 @@ public class EnergyOrder implements Comparable<EnergyOrder> {
     private double quantityKwh;
     private final double pricePerKwh;
     private final LocalDateTime timestamp;
+    private int ttlHours = 2;
 
     public EnergyOrder(String orderId, String nodeId, OrderType type, double quantityKwh, double pricePerKwh) {
         this.orderId = orderId;
@@ -40,4 +41,7 @@ public class EnergyOrder implements Comparable<EnergyOrder> {
     public void setQuantityKwh(double quantityKwh) { this.quantityKwh = quantityKwh; }
     public double getPricePerKwh() { return pricePerKwh; }
     public LocalDateTime getTimestamp() { return timestamp; }
+    public int getTtlHours() { return ttlHours; }
+    public void decrementTtl() { this.ttlHours--; }
+    public boolean isExpired() { return ttlHours <= 0; }
 }

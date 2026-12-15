@@ -46,5 +46,7 @@ public class Appliance implements Sheddable {
 
     public String getName() { return name; }
     public double getPowerRatingKw() { return active ? powerRatingKw : 0.0; }
+    public double getRatedPowerKw() { return powerRatingKw; }
     public boolean isActive() { return active; }
+    public void setActive(boolean active) { this.active = active; }
 }
