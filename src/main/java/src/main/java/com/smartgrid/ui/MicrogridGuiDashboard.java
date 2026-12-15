@@ -12,6 +12,8 @@ import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
+import javax.swing.plaf.basic.BasicSplitPaneDivider;
+import javax.swing.plaf.basic.BasicSplitPaneUI;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
@@ -157,33 +159,45 @@ public class MicrogridGuiDashboard extends JFrame {
     }
 
     private void buildLayout() {
-        ((JPanel) getContentPane()).setBorder(new EmptyBorder(16, 18, 16, 18));
+        ((JPanel) getContentPane()).setBorder(new EmptyBorder(12, 16, 12, 16));
 
         // TOP: Header + KPI Grid
-        JPanel topContainer = new JPanel(new BorderLayout(0, 14));
+        JPanel topContainer = new JPanel(new BorderLayout(0, 10));
         topContainer.setOpaque(false);
         topContainer.add(buildHeaderBar(), BorderLayout.NORTH);
         topContainer.add(buildKpiGrid(), BorderLayout.CENTER);
         add(topContainer, BorderLayout.NORTH);
 
-        // CENTER: Left (Nodes + Trend Chart) | Right (Live Activity)
-        JPanel leftWorkspace = new JPanel(new BorderLayout(0, 12));
+        // CENTER: Left (Nodes + Trend Chart) | Right (Order Book + Live Activity)
+        JPanel leftWorkspace = new JPanel(new BorderLayout(0, 10));
         leftWorkspace.setOpaque(false);
         leftWorkspace.add(buildNodeTablePanel(), BorderLayout.CENTER);
         trendChartPanel = new PowerTrendChartPanel();
         leftWorkspace.add(trendChartPanel, BorderLayout.SOUTH);
 
-        JPanel rightWorkspace = new JPanel(new BorderLayout(0, 12));
+        JPanel rightWorkspace = new JPanel(new BorderLayout(0, 10));
         rightWorkspace.setOpaque(false);
-        rightWorkspace.setPreferredSize(new Dimension(410, 500));
+        rightWorkspace.setPreferredSize(new Dimension(415, 500));
         rightWorkspace.add(buildOrderBookPanel(), BorderLayout.NORTH);
         rightWorkspace.add(buildTradeLogPanel(), BorderLayout.CENTER);
 
         JSplitPane centerSplit = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, leftWorkspace, rightWorkspace);
-        centerSplit.setResizeWeight(0.67);
+        centerSplit.setResizeWeight(0.66);
         centerSplit.setDividerSize(10);
         centerSplit.setOpaque(false);
         centerSplit.setBorder(null);
+        centerSplit.setUI(new BasicSplitPaneUI() {
+            @Override
+            public BasicSplitPaneDivider createDefaultDivider() {
+                return new BasicSplitPaneDivider(this) {
+                    @Override
+                    public void paint(Graphics g) {
+                        g.setColor(BG_DARK);
+                        g.fillRect(0, 0, getWidth(), getHeight());
+                    }
+                };
+            }
+        });
         add(centerSplit, BorderLayout.CENTER);
 
         // BOTTOM: Playback & Scenarios
@@ -331,9 +345,9 @@ public class MicrogridGuiDashboard extends JFrame {
 
     private RoundedPanel createKpiCard(String titleText, String tooltip) {
         RoundedPanel card = new RoundedPanel(SURFACE, BORDER_COLOR, 12);
-        card.setLayout(new BorderLayout(0, 8));
+        card.setLayout(new BorderLayout(0, 6));
         card.setToolTipText(tooltip);
-        card.setBorder(new EmptyBorder(14, 16, 14, 16));
+        card.setBorder(new EmptyBorder(10, 14, 10, 14));
         JLabel title = new JLabel(titleText);
         title.setFont(new Font("SansSerif", Font.BOLD, 11));
         title.setForeground(TEXT_MUTED);
@@ -347,16 +361,16 @@ public class MicrogridGuiDashboard extends JFrame {
         panel.setBorder(new EmptyBorder(14, 16, 14, 16));
 
         // Top Header + Search + Add Node
-        JPanel topBar = new JPanel(new BorderLayout(10, 0));
+        JPanel topBar = new JPanel(new BorderLayout(12, 0));
         topBar.setOpaque(false);
 
         JPanel titleStack = new JPanel();
         titleStack.setLayout(new BoxLayout(titleStack, BoxLayout.Y_AXIS));
         titleStack.setOpaque(false);
-        JLabel title = new JLabel("Connected Nodes");
+        JLabel title = new JLabel("Connected Nodes  ");
         title.setFont(new Font("SansSerif", Font.BOLD, 14));
         title.setForeground(TEXT_PRIMARY);
-        JLabel hint = new JLabel("Double-click row to inspect");
+        JLabel hint = new JLabel("Double-click row to inspect  ");
         hint.setFont(new Font("SansSerif", Font.PLAIN, 11));
         hint.setForeground(TEXT_MUTED);
         titleStack.add(title);
@@ -365,7 +379,7 @@ public class MicrogridGuiDashboard extends JFrame {
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
         actions.setOpaque(false);
 
-        searchField = new PlaceholderTextField("Search nodes...", 10);
+        searchField = new PlaceholderTextField("Search...", 8);
         searchField.setToolTipText("Filter by Owner or Node ID");
         searchField.getDocument().addDocumentListener(new DocumentListener() {
             public void insertUpdate(DocumentEvent e) { refreshDashboard(); }
@@ -401,7 +415,7 @@ public class MicrogridGuiDashboard extends JFrame {
         nodeTable.setGridColor(new Color(50, 65, 88, 90));
         nodeTable.setShowVerticalLines(false);
         nodeTable.setIntercellSpacing(new Dimension(0, 1));
-        nodeTable.setRowHeight(34);
+        nodeTable.setRowHeight(30);
         nodeTable.setSelectionBackground(new Color(56, 189, 248, 35));
         nodeTable.setSelectionForeground(TEXT_PRIMARY);
         nodeTable.setFont(new Font("SansSerif", Font.PLAIN, 12));
@@ -517,7 +531,7 @@ public class MicrogridGuiDashboard extends JFrame {
 
         JPanel topBar = new JPanel(new BorderLayout(8, 0));
         topBar.setOpaque(false);
-        JLabel title = new JLabel("Live Order Book (PriorityQueue)");
+        JLabel title = new JLabel("Order Book (PriorityQueue) ");
         title.setFont(new Font("SansSerif", Font.BOLD, 13));
         title.setForeground(TEXT_PRIMARY);
         orderBookModePill = new PillLabel("LAST CYCLE", ACCENT_CYAN);
@@ -1171,7 +1185,7 @@ public class MicrogridGuiDashboard extends JFrame {
 
         public PowerTrendChartPanel() {
             super(SURFACE, BORDER_COLOR, 12);
-            setPreferredSize(new Dimension(600, 175));
+            setPreferredSize(new Dimension(600, 135));
         }
 
         public void addDataPoint(double supply, double demand) {
